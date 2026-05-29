@@ -1,0 +1,63 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: analisador-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  producer:
+    build: .
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RUN_ID: demo-run
+      LOG_INPUT_PATH: /app/data/sample_logs
+      CHUNK_SIZE_LINES: 1000
+    volumes:
+      - ./data:/app/data
+    command: ["python", "-m", "src.producer", "--input", "/app/data/sample_logs", "--run-id", "demo-run"]
+    restart: "no"
+
+  worker:
+    build: .
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RUN_ID: demo-run
+      CHUNK_SIZE_LINES: 1000
+      MAX_RETRIES: 3
+    volumes:
+      - ./data:/app/data
+    command: ["python", "-m", "src.worker"]
+
+  aggregator:
+    build: .
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RUN_ID: demo-run
+    volumes:
+      - ./data:/app/data
+    command: ["python", "-m", "src.aggregator", "--run-id", "demo-run", "--output", "/app/data/reports/final_report.json"]
+    restart: "no"
+
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    command: ["python", "-m", "src.web_app"]
+    restart: unless-stopped

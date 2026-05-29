@@ -1,0 +1,10 @@
+127.0.0.1 - - [22/May/2026:10:00:00] "GET /api HTTP/1.1" 200 512
+127.0.0.2 - - [22/May/2026:10:00:01] "POST /login HTTP/1.1" 200 1024
+127.0.0.3 - - [22/May/2026:10:00:02] "GET /missing HTTP/1.1" 404 256
+127.0.0.4 - - [22/May/2026:10:00:03] "GET /api/orders HTTP/1.1" 500 128
+2026-05-22 10:00:04 INFO Application started
+2026-05-22 10:00:05 WARN Cache miss
+2026-05-22 10:00:06 ERROR Database connection failed
+127.0.0.5 - - [22/May/2026:10:00:07] "DELETE /api/users/1 HTTP/1.1" 204 0
+2026-05-22 10:00:08 INFO Background job finished
+malformed line for parser coverage
